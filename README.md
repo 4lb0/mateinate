@@ -3,7 +3,7 @@
 **Keep your Mac awake only while it still has Wi-Fi and battery.**
 *caffeinate, but for mate drinkers.*
 
-<img width="2784" height="2222" alt="image" src="https://github.com/user-attachments/assets/9b809142-19cf-4bd0-9f1b-21440c1b95bc" />
+<img width="704" height="465" alt="image" src="https://github.com/user-attachments/assets/df255255-9ccc-442a-9e89-b3db76246246" />
 
 `mateinate` holds sleep prevention while the Wi-Fi interface has an IP **and**
 the battery is above a floor (or the charger is connected). When the network
