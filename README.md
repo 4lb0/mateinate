@@ -3,6 +3,8 @@
 **Keep your Mac awake only while it still has Wi-Fi and battery.**
 *caffeinate, but for mate drinkers.*
 
+<img width="2784" height="2222" alt="image" src="https://github.com/user-attachments/assets/9b809142-19cf-4bd0-9f1b-21440c1b95bc" />
+
 `mateinate` holds sleep prevention while the Wi-Fi interface has an IP **and**
 the battery is above a floor (or the charger is connected). When the network
 drops — and no other network takes over — or the battery reaches the floor, it
@@ -74,8 +76,6 @@ mateinate uninstall   # remove both agents and release the lock
 ```
 
 ## tmux status bar
-
-<img width="2784" height="2222" alt="image" src="https://github.com/user-attachments/assets/9b809142-19cf-4bd0-9f1b-21440c1b95bc" />
 
 The repo is also a [TPM](https://github.com/tmux-plugins/tpm) plugin: it puts a
 🧉 in the status bar while the daemon is running. List it **after** the theme
