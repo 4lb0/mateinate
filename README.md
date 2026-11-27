@@ -73,6 +73,30 @@ mateinate config      # create/print ~/.config/mateinate/config
 mateinate uninstall   # remove both agents and release the lock
 ```
 
+## tmux status bar
+
+The repo is also a [TPM](https://github.com/tmux-plugins/tpm) plugin: it puts a
+🧉 in the status bar while the daemon is running. List it **after** the theme
+and the plugins that write `status-right` (the plugin prepends to it, so it
+ends up first):
+
+```tmux
+set -g @plugin 'dracula/tmux'
+set -g @plugin 'tmux-plugins/tmux-continuum'
+set -g @plugin '4lb0/mateinate'
+```
+
+Then `prefix + I`. The segment is a tmux `#()` command, so it appears when the
+daemon starts and disappears when it stops; no key binding is involved. It only
+reads `daemon.pid`, so it never calls `pmset` or `ifconfig` from the bar.
+
+Colors and icon are configurable:
+
+```tmux
+set -g @mateinate-status-icon '🧉'
+set -g @mateinate-status-style 'fg=#282a36,bg=#f1fa8c,bold'   # dracula yellow
+```
+
 ## Safety
 
 Because `disablesleep` is a persistent system setting, the script is defensive:

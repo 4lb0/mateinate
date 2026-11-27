@@ -116,6 +116,21 @@ EOF
 exec sleep 300
 EOF
 
+  cat >"$TMP/bin/tmux" <<'EOF'
+#!/bin/bash
+F=${FAKE:?}
+case "${1:-}" in
+  show-option)
+    if [ "${3:-}" = "status-right" ]; then cat "$F/tmux-status" 2>/dev/null; exit 0; fi
+    exit 1
+    ;;
+  set-option)
+    if [ "${3:-}" = "status-right" ]; then printf '%s' "${4:-}" >"$F/tmux-status"; fi
+    ;;
+esac
+exit 0
+EOF
+
   cat >"$TMP/bin/id" <<'EOF'
 #!/bin/bash
 if [ "${1:-}" = "-u" ] && [ "${FAKE_UID:-}" = "0" ]; then echo 0; exit 0; fi
@@ -309,6 +324,23 @@ check_contains "help" "$("$CMD" help)" "usage: mateinate"
 check_contains "status runs" "$("$CMD" status)" "decision    :"
 "$CMD" nope >/dev/null 2>&1
 check_eq "unknown command exits 2" "$?" "2"
+
+new_case "tmux-status"
+printf '%s\n' "case: tmux plugin shows the mate on the status bar while the daemon runs"
+printf 'BASE' >"$FAKE/tmux-status"
+"$ROOT/mateinate.tmux"
+check_eq "segment prepended" "$(cat "$FAKE/tmux-status")" "#($ROOT/scripts/status.sh)BASE"
+"$ROOT/mateinate.tmux"
+check_eq "reload does not stack segments" "$(cat "$FAKE/tmux-status")" "#($ROOT/scripts/status.sh)BASE"
+check_eq "segment hidden without a daemon" "$("$ROOT/scripts/status.sh")" ""
+sleep 300 &
+STATUS_PID=$!
+mkdir -p "$MATEINATE_STATE"
+printf '%s\n' "$STATUS_PID" >"$MATEINATE_STATE/daemon.pid"
+check_contains "segment shown with a daemon" "$("$ROOT/scripts/status.sh")" "🧉"
+kill "$STATUS_PID" 2>/dev/null
+wait "$STATUS_PID" 2>/dev/null
+check_eq "segment hidden once the daemon dies" "$("$ROOT/scripts/status.sh")" ""
 
 printf '\n%s passed, %s failed\n' "$PASS" "$FAIL"
 if [ "$FAIL" != "0" ]; then
