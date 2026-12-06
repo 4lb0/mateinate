@@ -67,7 +67,9 @@ case "${1:-}" in
       printf "Now drawing from '%s'\n -InternalBattery-0 (id=1)\t%s%%; %s; 1:00 remaining present: true\n" \
         "$src" "$(cat "$F/pct" 2>/dev/null || echo 50)" "$st"
     else
-      [ -f "$F/disablesleep" ] && echo " disablesleep $(cat "$F/disablesleep")"
+      # Same shape as the real thing: the key is "SleepDisabled", and the line
+      # only shows up when sleep is disabled.
+      [ "$(cat "$F/disablesleep" 2>/dev/null)" = "1" ] && printf ' SleepDisabled\t\t1\n'
       echo " sleep 0"
     fi
     ;;
@@ -95,7 +97,7 @@ F=${FAKE:?}
 [ "${1:-}" = "-n" ] && shift
 if [ "${1:-}" = "-l" ]; then
   echo "User may run the following commands:"
-  [ -f "$F/nopasswd" ] && echo "    (root) NOPASSWD: /usr/bin/pmset -a disablesleep 1, /usr/bin/pmset -a disablesleep 0"
+  [ -f "$F/nopasswd" ] && echo "    (root) NOPASSWD: ${PMSET:?} -a disablesleep 1, $PMSET -a disablesleep 0"
   exit 0
 fi
 exec "$@"
@@ -271,6 +273,22 @@ start_daemon
 if wait_lock 0 12; then ok "stale lock cleared"; else bad "stale lock cleared (got $(lock_state))"; fi
 stop_daemon
 check_contains "logged the cleanup" "$(cat "$CASE/log")" "cleared stale"
+
+new_case "pmset-ready"
+printf '%s\n' "case: status tells whether the sudoers rule is really installed"
+check_contains "not ready without the rule" "$("$CMD" status)" "pmset       : NOT ready"
+: >"$STATE/nopasswd"
+check_contains "ready once the rule exists" "$("$CMD" status)" "pmset       : ready"
+
+new_case "orphan-lock"
+printf '%s\n' "case: a lock left by a dead daemon is reported and released by stop"
+mkdir -p "$CASE/ma"
+echo 1 >"$STATE/disablesleep"
+out=$("$CMD" status 2>&1)
+check_contains "status shows the pmset hold" "$out" "hold        : pmset disablesleep=1"
+check_contains "status warns nobody is watching" "$out" "nobody watching"
+"$CMD" stop >/dev/null 2>&1
+check_eq "stop released the orphan lock" "$(lock_state)" "0"
 
 new_case "stop-command"
 printf '%s\n' "case: 'stop' releases the lock and unloads the agents"

@@ -139,14 +139,17 @@ pmset_set() {
   "$SUDO" -n "$PMSET" -a disablesleep "$1" >/dev/null 2>&1
 }
 
+# `pmset -g` prints "SleepDisabled 1" (not "disablesleep"), so match on the
+# key case-insensitively instead of grepping for the pmset argument name.
 disablesleep() {
-  "$PMSET" -g 2>/dev/null | awk '/disablesleep/{print $2; exit}'
+  "$PMSET" -g 2>/dev/null | awk 'tolower($1) == "sleepdisabled" { print $2; exit }'
 }
 
 # True only when a NOPASSWD rule matches, so a cached sudo timestamp does not
-# make the setup look finished.
+# make the setup look finished. `sudo -l <command>` exits 0 for any permitted
+# command and never prints the rule, so list them all and look for ours.
 pmset_ready() {
-  "$SUDO" -n -l "$PMSET" -a disablesleep 1 2>/dev/null | grep -q NOPASSWD
+  "$SUDO" -n -l 2>/dev/null | grep -Fq "NOPASSWD: $PMSET -a disablesleep 1"
 }
 
 caffeinate_alive() {
