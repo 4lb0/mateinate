@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>mateinate — keep your Mac awake on Wi-Fi and battery</title>
+  <meta name="description" content="mateinate holds sleep prevention while your Mac has Wi-Fi and battery left, and lets it sleep again when either runs out. caffeinate, but for mate drinkers.">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#a6a6a6">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="mateinate">
+  <meta property="og:title" content="mateinate">
+  <meta property="og:description" content="Keep your Mac awake only while it still has Wi-Fi and battery. caffeinate, but for mate drinkers.">
+  <meta property="og:url" content="https://mateinate.dev.ar/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="mateinate">
+  <meta name="twitter:description" content="Keep your Mac awake only while it still has Wi-Fi and battery.">
+
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://mateinate.dev.ar/">
+  <link rel="stylesheet" href="style.css">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "mateinate",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "macOS",
+      "description": "Keep your Mac awake only while it still has Wi-Fi and battery.",
+      "url": "https://mateinate.dev.ar/",
+      "downloadUrl": "https://github.com/4lb0/mateinate",
+      "codeRepository": "https://github.com/4lb0/mateinate",
+      "license": "https://opensource.org/licenses/MIT",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+    }
+  </script>
+</head>
+<body>
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-gourd" viewBox="0 0 16 16">
+      <path d="M9 5 13 1" fill="none" stroke="#3a3a3a" stroke-width="1.5"/>
+      <rect x="12" y="0" width="2" height="2" fill="#3a3a3a"/>
+      <path d="M5 4h6v2H5z" fill="#b9b2a1" stroke="#000"/>
+      <path d="M4 6h8v4a4 4 0 0 1-8 0z" fill="#e2dbc8" stroke="#000"/>
+      <rect x="6" y="8" width="4" height="1" fill="#b9b2a1"/>
+    </symbol>
+    <symbol id="i-mug" viewBox="0 0 16 16">
+      <rect x="1" y="4" width="9" height="10" fill="#d8d8d8" stroke="#000"/>
+      <rect x="1" y="4" width="9" height="2" fill="#6e6e6e"/>
+      <path d="M10 7h2v4h-2" fill="none" stroke="#000"/>
+      <rect x="3" y="9" width="4" height="1" fill="#9a9a9a"/>
+    </symbol>
+    <symbol id="i-alert" viewBox="0 0 16 16">
+      <path d="M8 2 15 14H1z" fill="#e8e1ac" stroke="#000" stroke-linejoin="miter"/>
+      <rect x="7" y="6" width="2" height="4" fill="#000"/>
+      <rect x="7" y="11" width="2" height="1" fill="#000"/>
+    </symbol>
+    <symbol id="i-folder" viewBox="0 0 16 16">
+      <path d="M1 3h4l2 2h8v9H1z" fill="#c2cde4" stroke="#000"/>
+      <path d="M2 4h3l2 2h6" fill="none" stroke="#fff"/>
+    </symbol>
+    <symbol id="i-doc" viewBox="0 0 16 16">
+      <path d="M3 1h7l3 3v11H3z" fill="#fff" stroke="#000"/>
+      <path d="M10 1v3h3" fill="#cfcfcf" stroke="#000"/>
+      <rect x="5" y="6" width="6" height="1" fill="#666"/>
+      <rect x="5" y="8" width="6" height="1" fill="#666"/>
+      <rect x="5" y="10" width="4" height="1" fill="#666"/>
+    </symbol>
+    <symbol id="i-lock" viewBox="0 0 16 16">
+      <path d="M5 7V4a3 3 0 0 1 6 0v3" fill="none" stroke="#000" stroke-width="1.4"/>
+      <rect x="3" y="7" width="10" height="8" fill="#ddd" stroke="#000"/>
+      <rect x="7" y="9" width="2" height="3" fill="#000"/>
+    </symbol>
+  </svg>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="menubar">
+    <nav class="menubar-nav" aria-label="Main">
+      <a class="menubar-brand" href="#top" aria-label="mateinate, back to top">
+        <svg class="px-icon" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-gourd"/></svg>
+      </a>
+      <a href="#why" data-optional>Overview</a>
+      <a href="#how">How it decides</a>
+      <a href="#install">Install</a>
+      <a href="#usage">Usage</a>
+      <a href="#config" data-optional>Config</a>
+      <a href="https://github.com/4lb0/mateinate">GitHub</a>
+    </nav>
+    <p class="menubar-status">
+      <span class="menubar-hold" aria-hidden="true">🧉</span>
+      <span class="sr-only">Local time:</span>
+      <time id="clock">--:--</time>
+    </p>
+  </header>
+
+  <main id="main" class="desktop">
+    <!-- Hero --------------------------------------------------------- -->
+    <section class="window hero" id="top" aria-labelledby="hero-heading">
+      <div class="titlebar">
+        <span class="tbox" aria-hidden="true"></span>
+        <p class="title" id="hero-window">mateinate</p>
+        <span class="tbox tbox-shade" aria-hidden="true"></span>
+        <span class="tbox" aria-hidden="true"></span>
+      </div>
+      <div class="win-body hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="chip">v1.0.0</span> macOS · MIT · no dependencies</p>
+          <h1 id="hero-heading">Keep your Mac awake only while it still has Wi-Fi and battery.</h1>
+          <p class="lede">
+            <code>caffeinate</code>, but for mate drinkers. <strong>mateinate</strong> holds sleep
+            prevention while the network is up and the battery is fine — and lets the Mac sleep
+            again the moment either one gives up.
+          </p>
+          <div class="btn-row">
+            <a class="mac-btn is-default" href="#install">Install with Homebrew</a>
+            <a class="mac-btn" href="https://github.com/4lb0/mateinate">Source on GitHub</a>
+          </div>
+        </div>
+
+        <div class="window doc status-doc">
+          <div class="titlebar">
+            <span class="tbox" aria-hidden="true"></span>
+            <p class="title" id="status-title">mateinate status</p>
+            <span class="tbox tbox-shade" aria-hidden="true"></span>
+            <span class="tbox" aria-hidden="true"></span>
+          </div>
+          <div class="doc-body">
+<pre role="region" aria-labelledby="status-title" tabindex="0"><code><span class="t-prompt">$</span> mateinate status
+<span class="t-key">mateinate   :</span> 1.0.0
+<span class="t-key">interface   :</span> en0
+<span class="t-key">network     :</span> connected (192.168.1.37)
+<span class="t-key">power       :</span> AC, battery 82% (floor 15%)
+<span class="t-key">decision    :</span> <span class="t-ok">HOLD (wi-fi + battery ok)</span>
+<span class="t-key">pmset       :</span> ready (passwordless sudo ok)
+<span class="t-key">daemon      :</span> running (pid 1420)
+<span class="t-key">hold        :</span> <span class="t-ok">pmset disablesleep=1 (survives lid close)</span>
+<span class="t-key">agent       :</span> loaded (com.mateinate.agent)</code></pre>
+          </div>
+          <p class="statusline">
+            <span class="led" aria-hidden="true"></span>
+            hold active — lid closed, system still running
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Why ---------------------------------------------------------- -->
+    <section class="window" id="why" aria-labelledby="why-title">
+      <div class="titlebar">
+        <span class="tbox" aria-hidden="true"></span>
+        <h2 class="title" id="why-title">The problem</h2>
+        <span class="tbox tbox-shade" aria-hidden="true"></span>
+        <span class="tbox" aria-hidden="true"></span>
+      </div>
+      <div class="win-body">
+        <p class="win-intro">Both obvious tools get one half of the job right, and the other half wrong.</p>
+        <div class="cols-3">
+          <article class="groupbox">
+            <h3 class="g-label"><svg class="px-icon" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-mug"/></svg> caffeinate</h3>
+            <p>Keeps the Mac awake, until you close the lid. Great for a download while the laptop sits open — the moment the lid closes, macOS sleeps and the download stops.</p>
+          </article>
+          <article class="groupbox">
+            <h3 class="g-label"><svg class="px-icon" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-alert"/></svg> disablesleep 1</h3>
+            <p>Survives the closed lid, and never turns itself off. It is a persistent system setting: forget it and you wake up to a flat battery, because nothing watched the battery.</p>
+          </article>
+          <article class="groupbox groupbox-fix">
+            <h3 class="g-label"><svg class="px-icon" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-gourd"/></svg> mateinate</h3>
+            <p>Flips that setting based on two facts you can check: network and battery. Holds while both are healthy, releases when either fails, and cleans up after itself.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- How it decides ----------------------------------------------- -->
+    <section class="window" id="how" aria-labelledby="how-title">
+      <div class="titlebar">
+        <span class="tbox" aria-hidden="true"></span>
+        <h2 class="title" id="how-title">How it decides</h2>
+        <span class="tbox tbox-shade" aria-hidden="true"></span>
+        <span class="tbox" aria-hidden="true"></span>
+      </div>
+      <div class="win-body">
+        <p class="win-intro">Every <code>POLL</code> seconds, two probes and one rule. No cloud, no guessing.</p>
+
+        <div class="table-scroll" role="region" aria-label="Decision table" tabindex="0">
+          <table class="list-table">
+            <caption>Wi-Fi means the interface is active and has an IPv4 address.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Wi-Fi with IP</th>
+                <th scope="col">Battery</th>
+                <th scope="col">Result</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">yes</th>
+                <td>&gt; 15% or on AC</td>
+                <td><span class="verdict verdict-hold"><span class="mark" aria-hidden="true">✓</span> hold sleep prevention</span></td>
+              </tr>
+              <tr>
+                <th scope="row">no</th>
+                <td>any</td>
+                <td><span class="verdict"><span class="mark" aria-hidden="true">☾</span> wait 90 s, then allow sleep</span></td>
+              </tr>
+              <tr>
+                <th scope="row">yes</th>
+                <td>&le; 15% on battery</td>
+                <td><span class="verdict"><span class="mark" aria-hidden="true">☾</span> wait 90 s, then allow sleep</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="note">
+          The 90-second grace period is what makes “the network dropped but it will join another
+          one” work: switching Wi-Fis, or plugging the charger back in, does not drop the hold.
+          Both the grace and the floor are configurable.
+        </p>
+
+        <div class="cols-3">
+          <article class="groupbox">
+            <h3 class="g-label">Restores on stop</h3>
+            <p><code>stop</code>, logout and <code>SIGTERM</code> put the previous value back — 0, unless you had it enabled yourself.</p>
+          </article>
+          <article class="groupbox">
+            <h3 class="g-label">Clears stale locks</h3>
+            <p>On every check, if it should not be holding, it drops a leftover <code>disablesleep 1</code>.</p>
+          </article>
+          <article class="groupbox">
+            <h3 class="g-label">Watches the watcher</h3>
+            <p>A second agent runs every two minutes and releases the lock if the daemon is gone or its heartbeat is stale.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Install ------------------------------------------------------ -->
+    <section class="window" id="install" aria-labelledby="install-title">
+      <div class="titlebar">
+        <span class="tbox" aria-hidden="true"></span>
+        <h2 class="title" id="install-title">Install</h2>
+        <span class="tbox tbox-shade" aria-hidden="true"></span>
+        <span class="tbox" aria-hidden="true"></span>
+      </div>
+      <div class="win-body">
+        <p class="win-intro">Homebrew, or a checkout and one script. Either way, the first run asks for your password once.</p>
+
+        <div class="cols-2">
+          <div class="stack">
+            <div class="window doc">
+              <div class="titlebar">
+                <span class="tbox" aria-hidden="true"></span>
+                <p class="title" id="brew-title">Homebrew</p>
+                <span class="tbox tbox-shade" aria-hidden="true"></span>
+                <span class="tbox" aria-hidden="true"></span>
+              </div>
+              <div class="doc-body">
+<pre role="region" aria-labelledby="brew-title" tabindex="0"><code id="brew-code">brew tap 4lb0/mateinate https://github.com/4lb0/mateinate
+brew trust 4lb0/mateinate
+brew install mateinate
+
+mateinate install
+mateinate status</code></pre>
+              </div>
+              <div class="doc-foot">
+                <button type="button" class="mac-btn small" data-copy="brew-code">
+                  <span class="copy-label">Copy</span><span class="sr-only"> Homebrew commands</span>
+                </button>
+                <span class="doc-hint"><code>brew trust</code> is needed: Homebrew only trusts its own taps by default.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="stack">
+            <div class="window doc">
+              <div class="titlebar">
+                <span class="tbox" aria-hidden="true"></span>
+                <p class="title" id="manual-title">Manual</p>
+                <span class="tbox tbox-shade" aria-hidden="true"></span>
+                <span class="tbox" aria-hidden="true"></span>
+              </div>
+              <div class="doc-body">
+<pre role="region" aria-labelledby="manual-title" tabindex="0"><code id="manual-code">git clone https://github.com/4lb0/mateinate
+cd mateinate
+./install.sh</code></pre>
+              </div>
+              <div class="doc-foot">
+                <button type="button" class="mac-btn small" data-copy="manual-code">
+                  <span class="copy-label">Copy</span><span class="sr-only"> manual installation commands</span>
+                </button>
+              </div>
+            </div>
+            <ol class="steps">
+              <li><strong>Links</strong> <code>~/.local/bin/mateinate</code> and runs <code>mateinate install</code>.</li>
+              <li><strong>Registers two LaunchAgents</strong> — the watcher and its watchdog — that start at login.</li>
+              <li><strong>Writes one sudoers rule</strong> for exactly <code>pmset -a disablesleep 1</code> and <code>… 0</code>.</li>
+            </ol>
+          </div>
+        </div>
+
+        <p class="note">
+          Never run <code>mateinate</code> with <code>sudo</code>: the agents belong to your user,
+          only the <code>pmset</code> call needs root. Separating that is what
+          <code>mateinate allow-pmset</code> is for.
+        </p>
+      </div>
+    </section>
+
+    <!-- Usage -------------------------------------------------------- -->
+    <section class="window" id="usage" aria-labelledby="usage-title">
+      <div class="titlebar">
+        <span class="tbox" aria-hidden="true"></span>
+        <h2 class="title" id="usage-title">Usage</h2>
+        <span class="tbox tbox-shade" aria-hidden="true"></span>
+        <span class="tbox" aria-hidden="true"></span>
+      </div>
+      <div class="win-body">
+        <p class="win-intro">One binary, a handful of verbs. <code>status</code> tells you everything it knows, including whether the lock is on with nobody watching.</p>
+
+        <div class="cols-2">
+          <div class="window doc">
+            <div class="titlebar">
+              <span class="tbox" aria-hidden="true"></span>
+              <p class="title" id="usage-doc-title">Commands</p>
+              <span class="tbox tbox-shade" aria-hidden="true"></span>
+              <span class="tbox" aria-hidden="true"></span>
+            </div>
+            <div class="doc-body">
+<pre role="region" aria-labelledby="usage-doc-title" tabindex="0"><code id="usage-code">mateinate status      <span class="t-key"># network, battery, decision, lock</span>
+mateinate log 80      <span class="t-key"># tail the log</span>
+mateinate stop        <span class="t-key"># stop watching, release the lock</span>
+mateinate start       <span class="t-key"># resume</span>
+mateinate restart
+mateinate config      <span class="t-key"># create/print the config file</span>
+mateinate uninstall   <span class="t-key"># remove both agents</span></code></pre>
+            </div>
+            <div class="doc-foot">
+              <button type="button" class="mac-btn small" data-copy="usage-code">
+                <span class="copy-label">Copy</span><span class="sr-only"> mateinate commands</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="groupbox">
+            <h3 class="g-label">What status proves</h3>
+            <ul class="checklist">
+              <li>Which interface is being watched, and its IPv4 address.</li>
+              <li>The power source, the battery percentage and the floor in use.</li>
+              <li>The decision, in plain words: hold or allow sleep.</li>
+              <li>Whether passwordless <code>pmset</code> is actually ready.</li>
+              <li>If the daemon is alive, and who is holding the lock.</li>
+            </ul>
+            <p class="file-note">
+              <svg class="px-icon" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg>
+              Log: <code>~/Library/Logs/mateinate.log</code>
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- tmux --------------------------------------------------------- -->
+    <section class="window" id="tmux" aria-labelledby="tmux-title">
+      <div class="titlebar">
+        <span class="tbox" aria-hidden="true"></span>
+        <h2 class="title" id="tmux-title">A 🧉 in the tmux status bar</h2>
+        <span class="tbox tbox-shade" aria-hidden="true"></span>
+        <span class="tbox" aria-hidden="true"></span>
+      </div>
+      <div class="win-body">
+        <p class="win-intro">The repo is also a TPM plugin. The segment appears while the daemon runs and disappears when it stops — it only reads <code>daemon.pid</code>, so it never calls <code>pmset</code> or <code>ifconfig</code> from the bar.</p>
+
+        <div class="cols-2">
+          <div class="window doc">
+            <div class="titlebar">
+              <span class="tbox" aria-hidden="true"></span>
+              <p class="title" id="tmux-doc-title">tmux.conf</p>
+              <span class="tbox tbox-shade" aria-hidden="true"></span>
+              <span class="tbox" aria-hidden="true"></span>
+            </div>
+            <div class="doc-body">
+<pre role="region" aria-labelledby="tmux-doc-title" tabindex="0"><code id="tmux-code"><span class="t-key"># list it after the theme that writes status-right</span>
+set -g @plugin 'dracula/tmux'
+set -g @plugin '4lb0/mateinate'
+
+set -g @mateinate-status-icon '🧉'
+set -g @mateinate-status-style 'fg=#282a36,bg=#f1fa8c,bold'</code></pre>
+            </div>
+            <div class="doc-foot">
+              <button type="button" class="mac-btn small" data-copy="tmux-code">
+                <span class="copy-label">Copy</span><span class="sr-only"> tmux plugin configuration</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="stack">
+            <p class="note note-tight">
+              Then <code>prefix + I</code>. The plugin <em>prepends</em> to <code>status-right</code>,
+              so list it after any theme that builds that option — otherwise the theme overwrites it.
+            </p>
+            <div class="groupbox">
+              <h3 class="g-label">No key binding involved</h3>
+              <p>
+                The segment is a tmux <code>#()</code> command, re-evaluated on each status refresh.
+                It follows the daemon on its own, with no polling loop and nothing to toggle.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Config ------------------------------------------------------- -->
+    <section class="window" id="config" aria-labelledby="config-title">
+      <div class="titlebar">
+        <span class="tbox" aria-hidden="true"></span>
+        <h2 class="title" id="config-title">Configuration</h2>
+        <span class="tbox tbox-shade" aria-hidden="true"></span>
+        <span class="tbox" aria-hidden="true"></span>
+      </div>
+      <div class="win-body">
+        <p class="win-intro"><code>~/.config/mateinate/config</code> is a plain shell file. Create it with <code>mateinate config</code>.</p>
+
+        <div class="table-scroll" role="region" aria-label="Configuration variables" tabindex="0">
+          <table class="list-table">
+            <caption>Defaults shown. The config file overrides the environment, which overrides these built-ins.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Variable</th>
+                <th scope="col">Default</th>
+                <th scope="col">What it does</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row"><code>WIFI_IFACE</code></th>
+                <td><code>en0</code></td>
+                <td>Wi-Fi interface to watch (<code>en1</code> on some Intel Macs).</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>BATTERY_MIN</code></th>
+                <td><code>15</code></td>
+                <td>Battery floor, applied on battery power only.</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>GRACE</code></th>
+                <td><code>90</code></td>
+                <td>Seconds to wait before releasing the hold.</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>POLL</code></th>
+                <td><code>20</code></td>
+                <td>Seconds between checks.</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>MODE</code></th>
+                <td><code>pmset</code></td>
+                <td><code>caffeinate</code> is the root-free fallback: it prevents idle sleep only, so it does not survive the lid.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ ---------------------------------------------------------- -->
+    <section class="window" id="faq" aria-labelledby="faq-title">
+      <div class="titlebar">
+        <span class="tbox" aria-hidden="true"></span>
+        <h2 class="title" id="faq-title">Troubleshooting</h2>
+        <span class="tbox tbox-shade" aria-hidden="true"></span>
+        <span class="tbox" aria-hidden="true"></span>
+      </div>
+      <div class="win-body">
+        <p class="win-intro">The failures have specific fixes. If none of these match, the log says what happened.</p>
+
+        <div class="faq">
+          <details name="faq">
+            <summary>Bootstrap failed: 125 … Domain does not support specified action</summary>
+            <p>You ran it with <code>sudo</code>. Run it as your user: the LaunchAgents belong to your account.</p>
+          </details>
+          <details name="faq">
+            <summary><code>pmset : NOT ready</code> in status</summary>
+            <p>Run <code>mateinate allow-pmset</code> to write the sudoers rule for the two exact commands.</p>
+          </details>
+          <details name="faq">
+            <summary><code>hold: none</code> while the rule says HOLD</summary>
+            <p>The sudo rule is missing. The log says <code>needs passwordless sudo</code>.</p>
+          </details>
+          <details name="faq">
+            <summary>The lock is still on after a crash</summary>
+            <p>The watchdog clears it within two minutes; <code>mateinate stop</code> clears it now.</p>
+          </details>
+          <details name="faq">
+            <summary><code>decision: allow sleep</code> but you are on Wi-Fi</summary>
+            <p>The interface name is wrong. Set <code>WIFI_IFACE</code> in the config file.</p>
+          </details>
+          <details name="faq">
+            <summary>Why don’t you show the network name?</summary>
+            <p>macOS hides the SSID from scripts without Location permission, so “connected” means the interface is active and has an IPv4 address. The name is not shown anywhere.</p>
+          </details>
+          <details name="faq">
+            <summary>How do I undo everything by hand?</summary>
+            <p><code>sudo pmset -a disablesleep 0</code> and <code>launchctl bootout gui/$UID/com.mateinate.agent</code>. Running <code>mateinate uninstall</code> does both for you.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <nav class="desk-icons" aria-label="Footer">
+      <a class="desk-icon" href="https://github.com/4lb0/mateinate">
+        <svg class="px-icon" width="32" height="32" aria-hidden="true" focusable="false"><use href="#i-folder"/></svg>
+        <span>GitHub</span>
+      </a>
+      <a class="desk-icon" href="https://github.com/4lb0/mateinate#readme">
+        <svg class="px-icon" width="32" height="32" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg>
+        <span>README</span>
+      </a>
+      <a class="desk-icon" href="https://github.com/4lb0/mateinate/issues">
+        <svg class="px-icon" width="32" height="32" aria-hidden="true" focusable="false"><use href="#i-alert"/></svg>
+        <span>Issues</span>
+      </a>
+      <a class="desk-icon" href="https://github.com/4lb0/mateinate/blob/main/LICENSE">
+        <svg class="px-icon" width="32" height="32" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg>
+        <span>License</span>
+      </a>
+    </nav>
+    <p class="copyright">🧉 mateinate — MIT licensed, made for macOS. <span aria-hidden="true">·</span> mateinate.dev.ar</p>
+  </footer>
+
+  <p id="copy-status" class="sr-only" aria-live="polite"></p>
+
+  <script>
+    // Menu bar clock, like the real thing.
+    (function () {
+      const clock = document.getElementById('clock');
+      if (!clock) return;
+
+      const pad = (value) => String(value).padStart(2, '0');
+      const render = () => {
+        const now = new Date();
+        clock.textContent = `${now.getHours()}:${pad(now.getMinutes())}`;
+        clock.setAttribute('datetime', now.toISOString());
+      };
+
+      render();
+      setInterval(render, 15000);
+    })();
+
+    async function copyText(text) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch (error) {
+        /* fall through to the selection fallback */
+      }
+
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.insetBlockStart = '0';
+      area.style.opacity = '0';
+      document.body.append(area);
+      area.select();
+
+      let ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch (error) {
+        ok = false;
+      }
+      area.remove();
+      return ok;
+    }
+
+    const status = document.getElementById('copy-status');
+
+    document.addEventListener('click', async (event) => {
+      const button = event.target.closest('[data-copy]');
+      if (!button) return;
+
+      const source = document.getElementById(button.dataset.copy);
+      if (!source) return;
+
+      const ok = await copyText(source.textContent.trim());
+      const label = button.querySelector('.copy-label');
+      const name = button.querySelector('.sr-only');
+
+      button.dataset.copied = ok ? 'true' : 'false';
+      if (label) label.textContent = ok ? 'Copied' : 'Failed';
+      status.textContent = ok
+        ? `Copied ${name ? name.textContent.trim() : 'commands'} to the clipboard.`
+        : 'Copy failed. Select the text and copy it manually.';
+
+      clearTimeout(button._reset);
+      button._reset = setTimeout(() => {
+        button.dataset.copied = 'false';
+        if (label) label.textContent = 'Copy';
+        status.textContent = '';
+      }, 2000);
+    });
+  </script>
+</body>
+</html>

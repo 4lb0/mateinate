@@ -3,6 +3,8 @@
 **Keep your Mac awake only while it still has Wi-Fi and battery.**
 *caffeinate, but for mate drinkers.*
 
+**[mateinate.dev.ar](https://mateinate.dev.ar)**
+
 <img width="704" height="465" alt="image" src="https://github.com/user-attachments/assets/df255255-9ccc-442a-9e89-b3db76246246" />
 
 `mateinate` holds sleep prevention while the Wi-Fi interface has an IP **and**
@@ -159,6 +161,10 @@ shellcheck -s bash mateinate tests/run.sh install.sh
 ```
 
 CI runs the same tests on Linux and macOS.
+
+The landing page lives in `docs/` and is published with GitHub Pages at
+`mateinate.dev.ar` (Pages → Deploy from branch → `main` / `docs`, with the
+`docs/CNAME` file providing the domain).
 
 ## License
 
