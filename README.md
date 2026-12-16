@@ -12,6 +12,21 @@ the battery is above a floor (or the charger is connected). When the network
 drops — and no other network takes over — or the battery reaches the floor, it
 lets the Mac sleep again.
 
+## Table of contents
+
+- [The problem](#the-problem)
+- [How it decides](#how-it-decides)
+- [Requirements](#requirements)
+- [Install](#install)
+- [Usage](#usage)
+- [tmux status bar](#tmux-status-bar)
+- [Safety](#safety)
+- [Configuration](#configuration)
+- [Troubleshooting](#troubleshooting)
+- [Notes](#notes)
+- [Development](#development)
+- [License](#license)
+
 ## The problem
 
 - `caffeinate` keeps the Mac awake, but the moment you close the lid it sleeps.
@@ -32,6 +47,12 @@ battery. It also cleans up after itself if the watcher dies.
 The 90-second grace period is what makes "the network dropped but it will join
 another one" work: switching Wi-Fis, or plugging the charger back in, does not
 drop the hold. Both the grace and the floor are configurable.
+
+## Requirements
+
+- macOS (`pmset` and `launchd`; the Homebrew formula declares `depends_on :macos`).
+- Optional: `tmux` with [TPM](https://github.com/tmux-plugins/tpm) for the status
+  bar segment.
 
 ## Install
 
@@ -57,7 +78,7 @@ cd mateinate
 watchdog) that start at login. The first run asks for your password once to
 write `/etc/sudoers.d/mateinate`, which allows exactly two commands:
 
-```
+```text
 <you> ALL=(root) NOPASSWD: /usr/bin/pmset -a disablesleep 1, /usr/bin/pmset -a disablesleep 0
 ```
 
@@ -75,6 +96,22 @@ mateinate start       # resume
 mateinate restart
 mateinate config      # create/print ~/.config/mateinate/config
 mateinate uninstall   # remove both agents and release the lock
+```
+
+Expected output of `mateinate status`:
+
+```text
+mateinate   : 1.0.0
+interface   : en0
+network     : connected (192.168.1.50)
+power       : ac, battery 87% (floor 15%)
+decision    : HOLD (wi-fi + battery ok)
+mode        : pmset
+pmset       : ready (passwordless sudo ok)
+daemon      : running (pid 1234)
+hold        : pmset disablesleep=1 (survives lid close)
+agent       : loaded (com.mateinate.agent)
+log         : /Users/you/Library/Logs/mateinate.log
 ```
 
 ## tmux status bar
@@ -133,10 +170,10 @@ Log: `~/Library/Logs/mateinate.log`.
 | Symptom | Fix |
 | --- | --- |
 | `Bootstrap failed: 125 ... Domain does not support specified action` | you ran it with `sudo`; run it as your user |
-| `pmset : NOT ready` in `status` | `mateinate allow-pmset` |
-| `hold: none` while the rule says HOLD | the sudo rule is missing; the log says `needs passwordless sudo` |
+| `pmset       : NOT ready` in `status` | `mateinate allow-pmset` |
+| `hold        : none` while the rule says HOLD | the sudo rule is missing; the log says `needs passwordless sudo` |
 | lock still on after a crash | the watchdog clears it within 2 minutes; `mateinate stop` clears it now |
-| `decision: allow sleep` but you are on Wi-Fi | the interface name is wrong: set `WIFI_IFACE` |
+| `decision    : allow sleep` but you are on Wi-Fi | the interface name is wrong: set `WIFI_IFACE` |
 
 ## Notes
 
@@ -168,4 +205,4 @@ The landing page lives in `docs/` and is published with GitHub Pages at
 
 ## License
 
-MIT
+MIT — see [LICENSE](LICENSE).
